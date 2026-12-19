@@ -1,0 +1,88 @@
+seed: 17
+experiment:
+  variant: flashrt_rep
+windows:
+  L_w: 15
+  L_g: 3600
+  max_live_windows: 512
+  max_context_events: 100000
+model:
+  embed_dim: 64
+  seq_gru_hidden: 64
+  graph_layers: 2
+  graph_hidden: 64
+  trend_gru_hidden: 32
+  B_g: 4
+  gamma: 0.001
+  tau0: 1.0
+  n_age_buckets: 16
+  n_time_buckets: 8
+  n_delta_buckets: 8
+  dropout: 0.1
+  graph_edges_incremental: true
+  semantic_components: true
+  semantic_cumulative: false
+  sequence_limit: 1024
+aggregate:
+  K_a: 8
+forecast:
+  H: 5
+  H_min: 5
+  alpha: 1.0
+  alpha_selection: fixed
+  epsilon_R: 0.001
+state:
+  include_mask: true
+  combine: fisher_fixed
+loss:
+  lambda_rel: 1.0
+  lambda_ctr: 1.0
+  lambda_time: 0.2
+  huber_kappa: 1.0
+  lambda_graph: 1.0
+  beta:
+    rel: 0.3
+    role: 0.2
+    ctr: 0.3
+    time: 0.2
+train:
+  epochs: 6
+  lr: 0.001
+  weight_decay: 1.0e-05
+  batch_windows: 16
+  max_batch_events: 500000
+  num_workers: 0
+  amp: true
+  compile: false
+  early_stop_patience: 3
+  device: cuda
+  epoch_test_probe: 0
+eval:
+  eta: 0.001
+  rank_by: raw
+  eps_num: 1.0e-06
+  cache_verify_windows: 10
+  host_hours: null
+  entity_min_n: 50
+data:
+  dataset: cadets
+  raw_dir: data/raw/cadets
+  format: e3-csv
+  benign_path: data/processed/cadets_e3/cadets_attack06_15s_semantic.csv.gz
+  attack_path: data/processed/cadets_e3/cadets_attack06_15s_semantic.csv.gz
+  label_path: data/processed/cadets_e3/cadets_labels_06.json
+  attack_stages_path: data/processed/cadets_e3/attack_stages.json
+  limit_benign_windows: 4800
+  test_window_offset: 4800
+  limit_test_windows: 860
+  splits:
+    repr_train: 0.4
+    model_select: 0.1
+    comp_cal: 0.15
+    trend_train: 0.15
+    residual_ref: 0.1
+    score_cal: 0.1
+  cross_fit: false
+  cross_fit_folds: 5
+output:
+  dir: outputs/_review_queue/runs/p0_sixway/day06/seq_graph_context

@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8.0
+# Install torch-scatter from a wheel matching your PyTorch/CUDA build:
+# torch-scatter>=2.1.2

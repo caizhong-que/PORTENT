@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.pytest_tmp/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local environments and secrets
+/.venv/
+/venv/
+.env
+.env.*
+*.pem
+*.key
+.git-credentials
+
+# Licensed data and generated datasets
+/data/
+/datasets/
+/inputs/
+
+# Experiment artifacts and logs
+/outputs/
+/runs/
+/runs_*/
+/logs/
+/logs_*/
+/artifact/
+/artifacts/
+/baselines/
+/_cleanup_backup_*/
+/$out/
+
+# Large or generated model/data artifacts
+*.parquet
+*.feather
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.pkl
+*.pickle
+*.npz
+*.npy
+*.h5
+*.hdf5
+
+# Manuscripts and rendered documents
+*.pdf
+*.docx
+*.aux
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
