@@ -25,7 +25,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--raw-root",
-        default="outputs/_behavior_state_attribution",
+        default="outputs/analysis/behavior_state_attribution",
     )
     parser.add_argument("--day", default="12")
     parser.add_argument("--seed", type=int, default=17)
@@ -36,7 +36,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--out",
-        default="outputs/_midrank_rerun/staging_features/"
+        default="outputs/analysis/staging_features/"
                 "cadets_day12_transition_features.parquet",
     )
     parser.add_argument("--t0-ns", type=int, default=None)

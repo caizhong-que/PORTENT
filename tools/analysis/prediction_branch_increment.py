@@ -79,15 +79,15 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--root",
-        default="outputs/_behavior_state_attribution",
+        default="outputs/analysis/behavior_state_attribution",
     )
     parser.add_argument(
         "--config-dir",
-        default="configs/_review_p0",
+        default="configs/cadets_e3",
     )
     parser.add_argument(
         "--out",
-        default="outputs/_prediction_branch_increment",
+        default="outputs/analysis/prediction_branch_increment",
     )
     parser.add_argument("--bootstrap-draws", type=int, default=1000)
     args = parser.parse_args()

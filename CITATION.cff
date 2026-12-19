@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or its experimental protocol, please cite the repository and the exact commit used."
+title: "PORTENT"
+type: software
+version: "1.0.0"
+date-released: "2026-12-09"
+authors:
+  - family-names: "Que"
+    given-names: "Caizhong"
+    alias: "caizhong-que"
+repository-code: "https://github.com/caizhong-que/PORTENT"
+url: "https://github.com/caizhong-que/PORTENT"
+license: MIT
+abstract: "Research artifact for causal, window-level anomaly detection on provenance-style security event logs."
+keywords:
+  - provenance
+  - intrusion detection
+  - causal learning
+  - anomaly detection
+  - online security

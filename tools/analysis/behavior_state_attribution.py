@@ -52,7 +52,7 @@ def ranking(y: np.ndarray, score: np.ndarray) -> tuple[float, float]:
 
 def partition_range(day: str, partition: str, config_dir: Path) -> tuple[int, int]:
     cfg = yaml.safe_load(
-        (config_dir / f"cadets_{day}_full.yaml").read_text(encoding="utf-8")
+        (config_dir / f"day{day}" / "full.yaml").read_text(encoding="utf-8")
     )
     n = int(cfg["data"]["limit_benign_windows"])
     order = (
@@ -172,11 +172,11 @@ def add_constant_mask_controls(
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument(
-        "--root", default="outputs/_behavior_state_attribution"
+        "--root", default="outputs/analysis/behavior_state_attribution"
     )
-    ap.add_argument("--config-dir", default="configs/_review_p0")
+    ap.add_argument("--config-dir", default="configs/cadets_e3")
     ap.add_argument("--random-draws", type=int, default=50)
-    ap.add_argument("--out", default="outputs/_behavior_state_attribution/analysis")
+    ap.add_argument("--out", default="outputs/analysis/behavior_state_attribution")
     args = ap.parse_args()
     root = ROOT / args.root
     output = ROOT / args.out
@@ -356,10 +356,10 @@ def main() -> int:
                 })
 
             for branch in ("seq_graph", "seq_graph_context", "full"):
-                cfg_path = config_dir / f"cadets_{day}_{branch}.yaml"
+                cfg_path = config_dir / f"day{day}" / f"{branch}.yaml"
                 cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
                 ckpt = (
-                    ROOT / "outputs/_review_queue/runs/p0_sixway"
+                    ROOT / "outputs/cadets_e3"
                     / f"day{day}" / branch / f"seed{seed}"
                     / "checkpoints/repr_best.pt"
                 )

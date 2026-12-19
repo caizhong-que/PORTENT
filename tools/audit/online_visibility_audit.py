@@ -11,7 +11,7 @@ are visible at scoring time. The audit checks that:
 
 Usage:
     python tools/audit/online_visibility_audit.py \
-        --out outputs/_review_queue/audits/online_visibility
+        --out outputs/cadets_e3/audits/online_visibility
 """
 from __future__ import annotations
 
@@ -233,7 +233,7 @@ def run_unit_tests() -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--out", default="outputs/_review_queue/audits/online_visibility"
+        "--out", default="outputs/cadets_e3/audits/online_visibility"
     )
     args = parser.parse_args()
     out = Path(args.out)

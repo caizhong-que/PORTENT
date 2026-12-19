@@ -10,8 +10,13 @@ the multiset is preserved, and the reduction agrees.
 from __future__ import annotations
 
 import numpy as np
+import pytest
 import torch
-from torch_scatter import scatter
+
+try:
+    from torch_scatter import scatter
+except ImportError:  # optional reference implementation
+    scatter = None
 
 from tests.test_edge_arrays_equivalence import B_G, _model, _window
 
@@ -66,9 +71,10 @@ def test_rows_stay_interleaved_after_aggregation():
     assert np.array_equal(b["count"][0::2], b["count"][1::2])
 
 
-import pytest
-
-
+@pytest.mark.skipif(
+    scatter is None,
+    reason="requires the optional torch-scatter package",
+)
 @pytest.mark.parametrize("agg_mode", ["mean", "max", "last"])
 def test_layer_update_agrees_with_and_without_aggregation(agg_mode):
     plain = _model()

@@ -101,6 +101,8 @@ def test_checkpoint_roundtrip(tmp_path):
     assert rforecaster is None and rrs is None and rcal2 is None
     assert set(rmodels) == {"seq", "graph"}
     # Restored model reproduces the original forward output.
+    seq.eval()
+    graph.eval()
     win = _tiny_windows(1)[0]
     seqs = {"P1": win.cur_events}
     with torch.no_grad():

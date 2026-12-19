@@ -86,7 +86,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--run-root",
-        default="outputs/_review_queue/runs/p0_sixway",
+        default="outputs/cadets_e3",
     )
     parser.add_argument(
         "--run-subdir",
@@ -95,7 +95,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--out-prefix",
-        default="outputs/_review_queue/analysis/sixway_ablation",
+        default="outputs/cadets_e3/analysis/sixway_ablation",
     )
     args = parser.parse_args()
     rows = []

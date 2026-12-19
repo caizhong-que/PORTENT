@@ -111,7 +111,7 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument(
         "--raw-root",
-        default="outputs/_behavior_state_attribution",
+        default="outputs/analysis/behavior_state_attribution",
     )
     parser.add_argument(
         "--transition-features",
@@ -119,7 +119,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--out",
-        default="outputs/_midrank_rerun/staging_features",
+        default="outputs/analysis/staging_features",
     )
     args = parser.parse_args()
 
@@ -134,7 +134,7 @@ def main() -> int:
         / "frozen" / "predictions.parquet"
     )
     transition_path = args.transition_features or (
-        f"outputs/_midrank_rerun/staging_features/"
+        f"outputs/analysis/staging_features/"
         f"cadets_day{args.day}_transition_features.parquet"
     )
     transition = pd.read_parquet(ROOT / transition_path)
@@ -213,10 +213,10 @@ def main() -> int:
     raw = with_labels(test_raw, pred)
 
     comp_start, comp_stop = partition_range(
-        args.day, "comp_cal", ROOT / "configs/_review_p0"
+        args.day, "comp_cal", ROOT / "configs/cadets_e3"
     )
     score_start, score_stop = partition_range(
-        args.day, "score_cal", ROOT / "configs/_review_p0"
+        args.day, "score_cal", ROOT / "configs/cadets_e3"
     )
     comp_cal = select_partition(benign_raw, comp_start, comp_stop)
     score_cal = select_partition(benign_raw, score_start, score_stop)

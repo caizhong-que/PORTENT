@@ -1,147 +1,102 @@
 # PORTENT
 
-Research artifact for causal, window-level anomaly detection on
-provenance-style event logs.
+Public research artifact for **PORTENT**, a causal, window-level anomaly
+detection method for provenance-style security event logs.
 
-This repository accompanies the PORTENT manuscript. It contains the model
-implementation, controlled experiment configurations, data-preparation
-helpers, evaluation utilities, attribution analyses, and unit tests. The
-repository is intended to make the experimental procedure inspectable and to
-support reproduction of the reported CADETS E3 experiments when the required
-licensed data have been obtained separately.
+The repository contains the model implementation, frozen CADETS E3
+configurations, data-format converters, evaluation utilities, selected
+attribution analyses, and tests. It is designed to make the method and its
+controlled experiments inspectable and repeatable when the licensed input data
+have been obtained separately.
 
-## Artifact scope
+## Artifact status
 
-### Included
+This is a code and model artifact, not a redistribution of the datasets or of
+all manuscript results.
 
-- the end-to-end `run.py` pipeline for training, benign calibration,
-  inference, and evaluation;
-- the parser, chronological windowizer, vocabulary builder, sequence
-  predictor, masked-graph predictor, semantic and cumulative state, and
-  benign calibration code under `src/`;
-- frozen six-branch configurations for CADETS 4/06, 4/12, and 4/13 under
-  `configs/_review_p0/`;
-- scripts for paired cluster bootstrap, operating-point analysis, calibration
-  variants, visibility checks, feature-parity checks, and latency
-  measurement under `tools/`;
-- selected same-checkpoint attribution and incremental-branch analyses under
-  `tools/analysis/`;
-- unit and protocol tests under `tests/`.
-
-### Not included
-
-The following items are not redistributed in this repository:
-
-- DARPA CDM source data, derived edge CSVs, entity tables, labels, and attack
-  stage files;
-- trained checkpoints and generated prediction files;
-- manuscript source files, figures, and compiled PDFs;
-- implementations and adapted outputs of external baselines;
-- complete configurations and prepared inputs for THEIA, CLEARSCOPE, and E5.
-
-The excluded data contain licensed material or are too large for source
-control. External baselines and additional datasets are not represented as
-part of the self-contained artifact in this release.
-
-### Reproducibility status
-
-| Target | Status |
+| Component | Availability in this repository |
 |---|---|
-| Unit-level behavior of the state, calibration, parser, and evaluation code | Reproducible from the repository |
-| CADETS 4/06, 4/12, and 4/13 controlled branches | Conditional on obtaining the licensed data and preparing the paths specified by each YAML file |
-| Manuscript tables and figures | Requires experiment outputs plus the evaluation and aggregation choices for each reported table; the large paper artifacts are not included |
-| External baselines and THEIA/CLEARSCOPE/E5 results | Not reproducible from this repository alone |
-| Wall-clock latency and throughput | Hardware- and environment-dependent; rerun on the target system |
+| Model and training pipeline | Included |
+| CADETS 4/06, 4/12, and 4/13 six-branch configurations | Included |
+| Data conversion and semantic-export helpers | Included |
+| Calibration, bootstrap, and operating-point utilities | Included |
+| Unit and protocol tests | Included |
+| Licensed CDM data and derived labels | Not included |
+| Checkpoints, predictions, and manuscript tables | Not included |
+| External baseline implementations and outputs | Not included |
+| THEIA, CLEARSCOPE, and E5 prepared configurations | Not included |
 
-Accordingly, this release should be described as a code and model artifact
-with a reproducible CADETS experimental core, not as a single-command
-reproduction package for every result in the manuscript.
+The CADETS experiments can be rerun after the required inputs are prepared.
+The repository alone cannot regenerate the complete paper, including external
+baseline comparisons and cross-dataset analyses. See
+[`docs/ARTIFACT.md`](docs/ARTIFACT.md) for the complete scope statement.
 
-## Method summary
+## Method overview
 
-PORTENT scores entities in fixed chronological windows while distinguishing
-the current window from strictly earlier context.
+PORTENT scores entities in fixed chronological windows and separates the
+current window from strictly earlier context.
 
-1. The data layer constructs host/entity provenance events and windows
-   without using future windows.
-2. A causal sequence predictor models relation, counterpart type, and timing
-   errors. A masked-graph predictor models error after removing a
-   deterministically selected target group. A node-type classifier provides
+1. The parser and windowizer construct provenance events and chronological
+   windows without using future windows.
+2. A causal sequence predictor models relation, counterpart-type, and timing
+   errors. A masked-graph predictor scores behavior after removing a
+   deterministically selected target group. A node-type classifier supplies
    the static reference branch.
 3. The behavioral state combines prediction errors with current-window
-   semantic statistics and causal cumulative statistics. The full-state
-   configuration contains 20 behavioral components and an availability mask.
-4. Each observed component is mapped through a benign-reference mid-rank
-   empirical CDF. For component value $a$, benign reference values $D_j$,
-   $n_j^{<}(a)=\sum_{x\in D_j}\mathbb{I}(x<a)$, and
-   $n_j^{=}(a)=\sum_{x\in D_j}\mathbb{I}(x=a)$,
+   semantic statistics and causal cumulative statistics. The full state uses
+   20 behavioral components and an availability mask.
+4. Observed components are mapped through a benign-reference mid-rank ECDF.
+   The two-sided tail probability is
 
    $$
-   z_j(a)=\frac{n_j^{<}(a)+0.5n_j^{=}(a)+0.5}{|D_j|+1}.
+   z_j(a)=\frac{n_j^{<}(a)+0.5n_j^{=}(a)+0.5}{|D_j|+1},
+   \qquad
+   q_j(a)=2\min\{z_j(a),1-z_j(a)\}.
    $$
 
-   Mid-rank handling prevents a tied maximum in the benign reference from
-   receiving an unbounded maximum anomaly score.
-5. The two-sided tail probability is
-   $q_j=2\min(z_j,1-z_j)$. The fixed-denominator aggregate retains the
-   configured component count and uses availability indicators to distinguish
-   missing components from observed normal values.
-6. Thresholds are selected on a separate benign calibration partition.
-   Evaluation labels are loaded only after scoring.
+   The full aggregate retains the configured denominator and distinguishes
+   unavailable components from observed normal behavior through availability
+   indicators.
+5. Thresholds are selected on a separate benign partition. Labels are loaded
+   only after scoring for final evaluation.
 
-The six controlled branches used by the revision experiments are `nodetype`,
-`seq`, `graph`, `seq_graph`, `seq_graph_context`, and `full`. Configurations
-exist for the three CADETS attack days. Seeds 17, 29, and 41 can be selected
-through `--seed`.
+The controlled branches are `nodetype`, `seq`, `graph`, `seq_graph`,
+`seq_graph_context`, and `full`. They are provided for three attack days and
+can be run with seeds 17, 29, and 41.
 
-Some implementation identifiers, including `flashrt`, `flashrt_rep`, and
-`FLASHRT_DUMP_COMPONENT_SUPERSET`, are retained for compatibility with the
-recorded experiments. They do not denote a separate method or artifact.
+The implementation retains the identifiers `flashrt`, `flashrt_rep`, and
+`FLASHRT_DUMP_COMPONENT_SUPERSET` for compatibility with recorded
+experiments. These are legacy code identifiers, not separate methods.
 
-## Repository structure
+## Repository layout
 
 ```text
 run.py
-    training, benign calibration, inference, and evaluation pipeline
+    training, benign calibration, inference, and evaluation
 compute_adp.py
-    ADP aggregation from generated prediction records
+    ADP calculation from generated predictions
 
-src/data/
-    event parser, vocabulary, and chronological window construction
-src/models/
-    sequence, masked graph, node type, semantic state, and aggregators
-src/eval/
-    evaluation interfaces and metrics
-src/cache/
-    optional layerwise cache implementation used in cache audits
-
-configs/_review_p0/
-    CADETS 4/06, 4/12, and 4/13 configurations for the six branches
-
-tools/data/
-    CDM/edge-CSV conversion, deduplication, normalization, and label helpers
-tools/eval/
-    bootstrap, operating points, calibration variants, and report utilities
-tools/audit/
-    online-visibility and baseline-feature parity checks
-tools/bench/
-    ingestion and window-construction latency measurement
-tools/analysis/
-    selected frozen-output attribution and incremental-branch analyses
-
+src/
+    model, state, parser, window, cache, and evaluation implementation
+configs/cadets_e3/
+    day06/, day12/, and day13/ six-branch YAML configurations
+tools/
+    data/       input-format conversion and semantic export
+    eval/       bootstrap, calibration, operating-point, and queue audits
+    audit/      online-visibility checks
+    bench/      parsing and window-construction latency
+    analysis/   selected frozen-output attribution analyses
 tests/
     unit, equivalence, streaming, and protocol tests
+docs/
+    artifact scope, input format, evaluation protocol, and reproduction guide
 ```
 
 ## Environment
 
-The implementation requires Python, PyTorch, and PyTorch Geometric. The main
-environment used during development was Python 3.11; release verification was
-also performed with Python 3.12.6, PyTorch 2.11.0, and PyTorch Geometric 2.8.0.
-Full training uses CUDA when available, while CPU execution is supported for
-small verification runs.
-
-Create an isolated environment and install the declared dependencies:
+The reference environment uses Python 3.11 with PyTorch and PyTorch Geometric.
+Release verification was also performed with Python 3.12.6, PyTorch 2.11.0,
+and PyTorch Geometric 2.8.0.
 
 ```bash
 python -m venv .venv
@@ -150,169 +105,126 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` specifies minimum compatible versions rather than a fully
-locked environment. The full test suite also imports `torch-scatter`; install
-a wheel matching the selected PyTorch and CUDA versions. The file
-`requirements-dev.txt` records the test dependency.
+For the test suite, install `requirements-dev.txt`. A `torch-scatter` wheel
+matching the selected PyTorch and CUDA versions may need to come from the
+matching PyG wheel index. The dependencies use compatible minimum versions
+rather than a platform-specific lock file. Record the exact Python, PyTorch,
+CUDA, PyG, and `torch-scatter` versions with each reproduction.
 
-For exact reproduction, log the operating system, Python version, PyTorch and
-CUDA versions, PyG/torch-scatter builds, device, seed, commit, and input-file
-hashes.
+An optional Conda environment specification is provided in
+[`environment.yml`](environment.yml).
 
 ## Data
 
-### Data availability
+DARPA CDM data and derived labels are not distributed here. Obtain them from
+the authorized source and comply with the applicable data-use terms.
 
-DARPA CDM data and derived labels are third-party licensed materials and are
-not covered by this repository's MIT license. Users must obtain the original
-files from the authorized distributor and comply with the applicable data-use
-terms. Do not upload raw CDM records, labels, or derived tables containing
-licensed event data to this repository.
-
-The pipeline expects prepared inputs under `data/raw/` and
-`data/processed/`. Both directories are ignored by Git. Each YAML file
-declares the exact benign, attack, label, and stage paths used by that run.
-
-### Input representation
-
-The minimal compact edge-CSV representation consumed by the pipeline has the
-following columns:
+Prepared YAML files read inputs from `data/raw/` and `data/processed/`.
+Those directories are ignored by Git. The minimal processed edge CSV has the
+columns:
 
 ```text
 actorID, actor_type, objectID, object_type, action,
 timestamp, exec, path
 ```
 
-Prepared configurations may require additional semantic columns exported from
-CDM node tables. Label and attack-stage files are JSON records in the format
-expected by `src/data/parser.py` and `run.py`.
+Prepared runs also require the semantic columns and label/stage JSON files
+referenced by their YAML configuration. The converter in
+`tools/data/raw_to_edge_csv.py`, the semantic exporters, and
+`tools/data/dedup_csv.py` cover the release's supported preparation steps.
+CDM archive revisions can differ, so verify generated filenames and columns
+against the selected config. Detailed schemas and preparation constraints are
+in [`docs/DATA_FORMAT.md`](docs/DATA_FORMAT.md).
 
-The scripts in `tools/data/` provide conversion and augmentation operations
-for the supported input formats. Because CDM archive revisions can differ in
-file names and schema details, the preparation step is not a single
-distribution-independent command. Before running an experiment, verify that
-the generated paths and columns match the selected YAML configuration. The
-repository does not include a checksum manifest for the restricted data.
+## Running an experiment
 
-## Running the CADETS experiments
-
-After obtaining the licensed data and preparing the files referenced by a
-configuration, run one branch with:
+After preparing the inputs referenced by the config, run one branch with:
 
 ```bash
 python run.py \
-  --config configs/_review_p0/cadets_06_full.yaml \
+  --config configs/cadets_e3/day06/full.yaml \
   --seed 17 \
   --no-epoch-probe \
-  --output-dir outputs/runs/day06/full
+  --output-dir outputs/cadets_e3/day06/full \
+  --run-name seed17
 ```
 
-Use the corresponding configuration and output directory for other branches
-and dates. For example:
+Run the other branches by selecting the corresponding YAML file and output
+path. Use seeds 17, 29, and 41 for the controlled three-seed comparison.
+A run writes `metrics.json` and `predictions.parquet` below its output
+directory.
+
+The six-branch summary utility expects the directory convention shown above:
 
 ```bash
-python run.py \
-  --config configs/_review_p0/cadets_12_seq_graph.yaml \
-  --seed 29 \
-  --no-epoch-probe \
-  --output-dir outputs/runs/day12/seq_graph
+python tools/analysis/summarize_sixway_ablation.py \
+  --run-root outputs/cadets_e3 \
+  --out-prefix outputs/cadets_e3/analysis/sixway_ablation
 ```
 
-The pipeline writes run-specific metrics and prediction records below the
-selected output directory. Consult `python run.py --help` for component
-dumps, benign-evidence exports, profile output, cache policies, and
-evaluation-only options.
+See [`docs/REPRODUCING.md`](docs/REPRODUCING.md) for the complete command
+convention and checks.
 
-Generated files below `outputs/`, checkpoints, parquet files, logs, and local
-data are ignored by Git.
+## Evaluation
 
-## Evaluation protocol
+The evaluation code reports node-window and entity-level ranking, precision,
+recall, F1, ADP, operating points, detection delay, and paired
+entity-cluster bootstrap intervals.
 
-The evaluation utilities support:
-
-- node-window and entity-level ranking metrics;
-- precision, recall, F1, and operating points at benign-calibrated or fixed
-  alert budgets;
-- paired entity-cluster bootstrap confidence intervals;
-- common-key construction when comparing methods with different coverage;
-- top-k delay, online efficiency, and end-to-end queue audits.
-
-The main CADETS configurations use many benign partitions, including
-representation training, model selection, component calibration, trend
-training, residual reference, and score calibration. Attack labels are kept
-outside fitting and threshold-selection operations and are used for final
-evaluation. The exact split fractions are recorded in the YAML configs.
-
-The optional forecaster is present in the implementation for controlled
-analyses, but the main revision configurations use a fixed weighting
-configuration (`alpha = 1.0`). Results from the optional forecaster should not
-be conflated with the main fixed configuration.
-
-The scripts under `tools/eval/` take explicit input paths and generally expose
-their arguments with `--help`. They are modular utilities, not a single
-preconfigured paper-table generator. The selection of a script, its input
-manifest, and its output location must be recorded for each reported number.
+The evaluation protocol is specified in
+[`docs/EVALUATION_PROTOCOL.md`](docs/EVALUATION_PROTOCOL.md). The modular
+scripts under `tools/eval/` take explicit paths and do not recreate every
+manuscript table automatically. External baseline outputs and their common-key
+adapters are outside this public release.
 
 ## Tests
 
-Run the focused state and calibration checks:
+Focused state and calibration tests:
 
 ```bash
 python -m pytest tests/test_variants.py tests/test_calibration_variants.py
 ```
 
-Run the complete test collection:
+Complete test collection:
 
 ```bash
 python -m pytest
 ```
 
-The tests cover chronological parsing and windows, sequence causality, masked
-graph behavior and equivalence, edge aggregation, mid-rank calibration,
-availability masking, fixed-denominator aggregation, checkpointing, cache
-correctness, bootstrap analysis, and queue-audit utilities. Tests do not
-require the licensed datasets.
+The tests do not require licensed datasets and cover parsing, chronological
+windows, causal sequence behavior, masked graph equivalence, edge
+aggregation, mid-rank ties, availability masks, fixed-denominator
+aggregation, checkpointing, cache correctness, bootstrap statistics, and
+queue-audit utilities.
 
-## Reproducibility checklist
+## Documentation
 
-When reporting a reproduction attempt, record:
+- [`docs/ARTIFACT.md`](docs/ARTIFACT.md) — artifact inventory and scope
+- [`docs/DATA_FORMAT.md`](docs/DATA_FORMAT.md) — input representation and data
+  preparation
+- [`docs/EVALUATION_PROTOCOL.md`](docs/EVALUATION_PROTOCOL.md) — causal,
+  calibration, threshold, uncertainty, and operating-point definitions
+- [`docs/REPRODUCING.md`](docs/REPRODUCING.md) — experiment commands and
+  reproducibility checklist
+- [`tools/README.md`](tools/README.md) — included analysis utilities
 
-1. the repository commit and a clean-tree status;
-2. the configuration path, random seed, and command line;
-3. the source data release and SHA-256 hashes of every prepared input;
-4. the environment and hardware details listed above;
-5. the benign partition and threshold-selection procedure;
-6. the evaluation script, common-key manifest, and bootstrap seed;
-7. whether the result is node-window, entity, operating-point, delay, or
-   system-latency evidence.
+## License and data use
 
-The current repository does not contain an end-to-end script that performs
-data acquisition, CDM-to-CSV conversion, semantic augmentation, label
-construction, all six branches, common-key evaluation, and table generation
-without user-provided inputs and evaluation choices. Any claim of full
-manuscript reproduction should therefore state which external assets and
-steps were supplied outside this repository.
-
-## Licensing
-
-The source code in this repository is released under the MIT License. See
-`LICENSE`.
-
-The MIT License applies only to the code and documentation in this
-repository. It does not grant rights to DARPA CDM data, derived labels, or
-third-party baseline implementations, which remain subject to their own
-terms.
+The code and documentation are released under the MIT License; see
+[`LICENSE`](LICENSE). The license does not grant rights to DARPA CDM data,
+derived labels, or third-party baseline implementations.
 
 ## Citation and contact
 
-No archival DOI is bundled with this release. Until a final paper record is
-available, cite the repository together with the exact commit:
+Citation metadata is provided in [`CITATION.cff`](CITATION.cff). Until an
+archival paper record or DOI is available, cite the repository and exact
+commit:
 
 ```text
 caizhong-que. PORTENT. GitHub repository.
 https://github.com/caizhong-que/PORTENT
 ```
 
-Use the repository issue tracker for questions about code, configuration, and
-reproduction. Do not include licensed data records, labels, credentials, or
-machine-specific absolute paths in an issue or commit.
+Use the repository issue tracker for code and reproduction questions. Do not
+post licensed data, credentials, checkpoints containing restricted data, or
+machine-specific paths in an issue.

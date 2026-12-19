@@ -140,7 +140,10 @@ class NodeTypeClassifier(nn.Module):
             out, batch_first=True, total_length=X.size(1)
         )
         out = out[inv].contiguous()
-        node_ids = [batch["node_ids"][int(i)] for i in inv.tolist()]
+        # ``out`` has been restored to the original input order above.  Keep
+        # node identifiers in that same order; reordering them again pairs a
+        # node with another node's sequence length after length-sorted packing.
+        node_ids = list(batch["node_ids"])
         prefix_init = self.q_sos.to(X.device).unsqueeze(0).expand(
             batch_size, -1
         )

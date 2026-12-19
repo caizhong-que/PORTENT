@@ -85,16 +85,16 @@ def bootstrap_ci(values: np.ndarray, draws: int, seed: int) -> tuple[float, floa
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--root", default="outputs/_behavior_state_attribution"
+        "--root", default="outputs/analysis/behavior_state_attribution"
     )
-    parser.add_argument("--config-dir", default="configs/_review_p0")
+    parser.add_argument("--config-dir", default="configs/cadets_e3")
     parser.add_argument(
         "--transition-dir",
-        default="outputs/_midrank_rerun/staging_features",
+        default="outputs/analysis/staging_features",
     )
     parser.add_argument(
         "--out",
-        default="outputs/_midrank_rerun/review1_branch_increment",
+        default="outputs/analysis/review1_branch_increment",
     )
     parser.add_argument("--bootstrap-draws", type=int, default=1000)
     args = parser.parse_args()

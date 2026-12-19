@@ -34,7 +34,9 @@ def test_multi_level_metrics_groups():
     assert out["node_level"]["n_instances"] == 6
     assert out["node_level"]["n_positive"] == 2
     assert set(out["window_level"]) == {"max", "p95", "sum"}
-    assert set(out["entity_level"]) == {"sum", "alert_count", "combo"}
+    assert set(out["entity_level"]) == {
+        "max", "top2", "sum", "alert_count", "combo"
+    }
     # Window level: windows 0 and 1 are positive (2/3).
     assert out["window_level"]["sum"]["n_positive"] == 2
     assert abs(out["window_level"]["sum"]["positive_rate"] - 2 / 3) < 1e-9

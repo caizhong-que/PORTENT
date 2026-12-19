@@ -32,7 +32,6 @@ __pycache__/
 /artifacts/
 /baselines/
 /_cleanup_backup_*/
-/$out/
 
 # Large or generated model/data artifacts
 *.parquet
@@ -48,10 +47,11 @@ __pycache__/
 *.h5
 *.hdf5
 
-# Manuscripts and rendered documents
-*.pdf
-*.docx
+# LaTeX build artifacts
 *.aux
+*.toc
+*.out
+*.synctex.gz
 
 # Editors and operating systems
 .vscode/

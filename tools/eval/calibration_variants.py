@@ -98,7 +98,7 @@ def _partition_reference(
     partition: str,
     config_dir: Path,
 ) -> pd.DataFrame:
-    config_path = config_dir / f"cadets_{day}_full.yaml"
+    config_path = config_dir / f"day{day}" / "full.yaml"
     cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     n = int(cfg["data"].get("limit_benign_windows", 0) or 0)
     if n <= 0:
@@ -146,11 +146,11 @@ def ranking(y: np.ndarray, score: np.ndarray) -> tuple[float, float]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--run-root", default="outputs/_review_queue/runs/p0_sixway")
-    parser.add_argument("--raw-root", default="outputs/_review_queue/raw")
+    parser.add_argument("--run-root", default="outputs/cadets_e3")
+    parser.add_argument("--raw-root", default="outputs/cadets_e3/components")
     parser.add_argument("--days", default="06,12,13")
     parser.add_argument("--seeds", default="17,29,41")
-    parser.add_argument("--out", default="outputs/_review_queue/analysis/calibration")
+    parser.add_argument("--out", default="outputs/cadets_e3/analysis/calibration")
     parser.add_argument(
         "--benign-reference",
         choices=("comp_cal", "all_benign"),
@@ -161,7 +161,7 @@ def main() -> int:
         ),
     )
     parser.add_argument(
-        "--config-dir", default="configs/_review_p0",
+        "--config-dir", default="configs/cadets_e3",
         help="six-way configs used to recover the comp_cal window range",
     )
     parser.add_argument(
