@@ -72,18 +72,18 @@ the current window from strictly earlier context.
    semantic statistics and causal cumulative statistics. The full-state
    configuration contains 20 behavioral components and an availability mask.
 4. Each observed component is mapped through a benign-reference mid-rank
-   empirical CDF. For component value \(a\), benign reference values \(D_j\),
-   \(n_j^{<}(a)=\sum_{x\in D_j}\mathbb{I}(x<a)\), and
-   \(n_j^{=}(a)=\sum_{x\in D_j}\mathbb{I}(x=a)\),
+   empirical CDF. For component value $a$, benign reference values $D_j$,
+   $n_j^{<}(a)=\sum_{x\in D_j}\mathbb{I}(x<a)$, and
+   $n_j^{=}(a)=\sum_{x\in D_j}\mathbb{I}(x=a)$,
 
-   \[
+   $$
    z_j(a)=\frac{n_j^{<}(a)+0.5n_j^{=}(a)+0.5}{|D_j|+1}.
-   \]
+   $$
 
    Mid-rank handling prevents a tied maximum in the benign reference from
    receiving an unbounded maximum anomaly score.
 5. The two-sided tail probability is
-   \(q_j=2\min(z_j,1-z_j)\). The fixed-denominator aggregate retains the
+   $q_j=2\min(z_j,1-z_j)$. The fixed-denominator aggregate retains the
    configured component count and uses availability indicators to distinguish
    missing components from observed normal values.
 6. Thresholds are selected on a separate benign calibration partition.
